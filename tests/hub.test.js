@@ -179,23 +179,29 @@ test('is frameable by Discord only when opened as an Activity, and exposes its c
   });
 });
 
-test('serves the Noul Who social card at its new path and keeps the old one', async () => {
+test('serves social preview metadata and preserves both legacy card URLs', async () => {
   await withHub({ env: {} }, async (base) => {
-    for (const p of ['/brand/og/noul-who.png', '/brand/og/guess-who.png']) {
-      const res = await fetch(`${base}${p}`);
-      assert.equal(res.status, 200, p);
-      assert.equal(res.headers.get('content-type'), 'image/png');
+    async function fetchImage(asset) {
+      const response = await fetch(`${base}${asset}`);
+      assert.equal(response.status, 200, asset);
+      assert.equal(response.headers.get('content-type'), 'image/png', asset);
+      return response;
     }
-  });
-});
 
-test('keeps serving the pre-rebrand hub card URL as a copy of the new card', async () => {
-  const card = readFileSync(new URL('../public/brand/og.png', import.meta.url));
-  await withHub({ env: {} }, async (base) => {
-    const res = await fetch(`${base}/brand/arcade-og.png`);
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get('content-type'), 'image/png');
-    assert.ok(Buffer.from(await res.arrayBuffer()).equals(card), 'arcade-og.png is byte-identical to og.png');
+    for (const asset of ['/brand/og/noul-who.png', '/brand/og/guess-who.png', '/brand/icon-1024.png']) {
+      await fetchImage(asset);
+    }
+    const card = await fetchImage('/brand/og.png');
+    const legacyCard = await fetchImage('/brand/arcade-og.png');
+    assert.ok(
+      Buffer.from(await legacyCard.arrayBuffer()).equals(Buffer.from(await card.arrayBuffer())),
+      'the legacy hub preview matches the current public card',
+    );
+    const html = await (await fetch(base)).text();
+    assert.match(html, /<meta property="og:image" content="https:\/\/jevplay\.games\/brand\/og\.png">/);
+    const alt = html.match(/<meta property="og:image:alt" content="([^"]*)">/)?.[1];
+    assert.ok(alt?.trim(), 'og:image:alt is non-empty');
+    assert.doesNotMatch(alt, /emblems beside the Jev mark/i);
   });
 });
 
@@ -219,21 +225,6 @@ test('brand.css is self-contained: pink/ink palette and self-hosted fonts with t
       assert.equal(res.headers.get('content-type'), type, p);
     }
     assert.match(await (await fetch(`${base}/brand/OFL-VT323.txt`)).text(), /VT323 Project Authors[\s\S]*SIL Open Font License, Version 1\.1/);
-  });
-});
-
-test('serves hub social art and descriptive Open Graph metadata', async () => {
-  await withHub({ env: {} }, async (base) => {
-    for (const asset of ['/brand/og.png', '/brand/icon-1024.png']) {
-      const response = await fetch(`${base}${asset}`);
-      assert.equal(response.status, 200, asset);
-      assert.equal(response.headers.get('content-type'), 'image/png', asset);
-    }
-    const html = await (await fetch(base)).text();
-    assert.match(html, /<meta property="og:image" content="https:\/\/jevplay\.games\/brand\/og\.png">/);
-    const alt = html.match(/<meta property="og:image:alt" content="([^"]*)">/)?.[1];
-    assert.ok(alt?.trim(), 'og:image:alt is non-empty');
-    assert.doesNotMatch(alt, /emblems beside the Jev mark/i);
   });
 });
 

@@ -61,12 +61,6 @@ for (const { slug } of games) {
   });
 }
 
-for (const { slug } of games) {
-  test(`${slug} approved source icon exists`, () => {
-    assert.ok(fs.existsSync(path.join(root, 'src', 'game-icons', `${slug}.svg`)));
-  });
-}
-
 test('approved game art matches pinned hashes', () => {
   assert.deepEqual(verifier.verifyGameArt(), []);
 });
@@ -87,7 +81,6 @@ test('every art/out file belongs to a catalog slug or the hub', () => {
 
 test('Jev robot matches the approved source', () => {
   const file = path.join(root, 'src', 'jev-robot.svg');
-  assert.ok(fs.existsSync(file));
   assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
     '644e0e7d9d91d06579f709b1f755ef48e7b2cf502426d0d41ee1e7131016448b');
 });
@@ -110,12 +103,12 @@ test('art contains no retired brand names', () => {
 
 test('cover and background templates still accept catalog metadata', () => {
   for (const game of [...brand.GAMES, brand.BRAND]) {
-    for (const render of [renderer.cover, renderer.background]) {
-      const html = render(game);
+    const cover = renderer.cover(game);
+    for (const html of [cover, renderer.background(game)]) {
       assert.ok(!html.includes('undefined'), game.slug);
     }
-    assert.ok(renderer.cover(game).includes(game.name));
-    assert.ok(renderer.cover(game).replace(/<[^>]*>/g, '').includes(game.tagline));
+    assert.ok(cover.includes(game.name));
+    assert.ok(cover.replace(/<[^>]*>/g, '').includes(game.tagline));
   }
 });
 

@@ -1,0 +1,143 @@
+{
+ "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "Launcher for the nine JEV Arcade games, linking each to its own subdomain at jevplay.games.",
+   "icon_sha256": "0fb220d8fb68d95a2c86a70bb957d4a8834f2d903917cf78d0b3b2f11226101e",
+   "language": "JavaScript",
+   "license": "MIT",
+   "override_sha256": null,
+   "owner": "jevplay-games",
+   "repo": "jev-arcade-hub",
+   "topics": [
+    "browser-game",
+    "javascript",
+    "jev",
+    "nodejs",
+    "typesafe"
+   ],
+   "type": "game",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/banner.png"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "da02bf4c88c0f5facae6cb3de0a6c0f23ebc078473e2ff313befbb0bd746f27d"
+   },
+   "assets/banner.png": {
+    "sha256": "9ac5d40fe22b25c61e12acd9eaeab72e0b58f000fabf56af7357345667a9193e"
+   },
+   "docs/images/banner.png": {
+    "sha256": "6c84e9a1b822c0923156e9701977191239ad10a960c6e4b86dcbc5476fd348dc"
+   },
+   "docs/images/card.svg": {
+    "sha256": "02ea3594eab9ac3dbaba9de7f83db8edd071998bb582e02544cc23cf60bca744"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "2103c6e337708fb0ba4c9dfc3f123c1aadf9d0d8ab15dd53d46578717007a4ee",
+ "inputs": {
+  "description": "Launcher for the nine JEV Arcade games, linking each to its own subdomain at jevplay.games.",
+  "icon_sha256": "0fb220d8fb68d95a2c86a70bb957d4a8834f2d903917cf78d0b3b2f11226101e",
+  "language": "JavaScript",
+  "license": "MIT",
+  "override_sha256": null,
+  "owner": "jevplay-games",
+  "repo": "jev-arcade-hub",
+  "topics": [
+   "browser-game",
+   "javascript",
+   "jev",
+   "nodejs",
+   "typesafe"
+  ],
+  "type": "game",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 35019,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      139.8,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Arcade Hub"
+    },
+    {
+     "box": [
+      671.8,
+      243.0,
+      99.5,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      783.3,
+      243.0,
+      113.4,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "9 Games"
+    }
+   ],
+   "fingerprint": "c25e90b188dd5277c8a71556e7c742b8abf08cc6158c1ab38e3576a9d8ce1391",
+   "icon_source": "family-wordmark",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1397406932,
+   "scale": 1,
+   "sha256": "6c84e9a1b822c0923156e9701977191239ad10a960c6e4b86dcbc5476fd348dc"
+  },
+  "card.svg": {
+   "bytes": 17302,
+   "fingerprint": "2103c6e337708fb0ba4c9dfc3f123c1aadf9d0d8ab15dd53d46578717007a4ee",
+   "repository_id": 1397406932,
+   "sha256": "02ea3594eab9ac3dbaba9de7f83db8edd071998bb582e02544cc23cf60bca744"
+  }
+ },
+ "provenance": {
+  "fingerprint": "2103c6e337708fb0ba4c9dfc3f123c1aadf9d0d8ab15dd53d46578717007a4ee",
+  "first_run_at": "2026-12-03T01:58:54Z",
+  "last_changed_at": "2026-12-03T02:01:19Z",
+  "last_run_at": "2026-12-03T02:01:19Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg"
+  ],
+  "target": {
+   "id": "jevplay-games/jev-arcade-hub",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}

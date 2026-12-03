@@ -1,3 +1,13 @@
+<!-- showcase:banner:start -->
+<p align="center">
+  <img src="docs/images/banner.png" alt="jev-arcade-hub by jevplay.games" width="100%">
+</p>
+<!-- showcase:banner:end -->
+
+<!-- showcase:nav:start -->
+**jevplay.games** · [All repositories](https://github.com/jevplay-games) · [Contributing](https://github.com/jevplay-games/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/jevplay-games/.github/blob/main/SECURITY.md)
+<!-- showcase:nav:end -->
+
 <p align="center"><img src="assets/banner.png" alt="The jevplay.games hub on a pink retro desktop with nine game chips, a launcher window, and Jev the pixel robot." width="100%"></p>
 
 <h1 align="center">jevplay.games</h1>
@@ -6,7 +16,7 @@
 
 <p align="center">
   <img alt="Node 18 or newer" src="https://img.shields.io/badge/node-%E2%89%A518-F386A1?style=flat-square&labelColor=1E1E1E">
-  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-DEDEDE?style=flat-square&labelColor=1E1E1E">
+  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-F386A1?style=flat-square&labelColor=1E1E1E">
   <img alt="Nine games" src="https://img.shields.io/badge/games-9-F386A1?style=flat-square&labelColor=1E1E1E">
   <img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-E551BA?style=flat-square&labelColor=1E1E1E">
 </p>
@@ -116,3 +126,29 @@ Run `npm test` and `npm run build` before opening a pull request. Keep `brand.cs
 repos: change it here, copy it out, compare hashes. Write the opponent as **Jev** and the brand as **jevplay.games**.
 
 <p align="center"><sub>A jevplay.games project · Steward: CompleteTech LLC · MIT licensed<br>Not an official TypeSafe AI publication; the pink, ink and pixel-window styling is a nod to typesafe.ai. Jev, System One and TypeSafe are their respective owners' names.</sub></p>
+
+## License
+
+<!-- showcase:license -->
+<!-- showcase:license:sha256=1e1da3e1b8f3b1434745e8bb2b65c4b9646d9e9805dee9275d59268bfda85bc4 -->
+<!-- showcase:license:body:start -->
+Code and documentation are licensed under the MIT License; see `LICENSE`.
+<!-- showcase:license:body:end -->
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->

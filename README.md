@@ -16,7 +16,7 @@
 
 <p align="center">
   <img alt="Node 18 or newer" src="https://img.shields.io/badge/node-%E2%89%A518-F386A1?style=flat-square&labelColor=1E1E1E">
-  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-F386A1?style=flat-square&labelColor=1E1E1E">
+  <img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-DEDEDE?style=flat-square&labelColor=1E1E1E">
   <img alt="Nine games" src="https://img.shields.io/badge/games-9-F386A1?style=flat-square&labelColor=1E1E1E">
   <img alt="MIT licence" src="https://img.shields.io/badge/license-MIT-E551BA?style=flat-square&labelColor=1E1E1E">
 </p>

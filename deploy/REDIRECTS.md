@@ -1,6 +1,6 @@
 # Game rename cutover and 301 redirects
 
-The nine games moved to new names and subdomains (jevplays-games/jev-arcade-hub#8). This file is the runbook, so
+The nine games moved to new names and subdomains (jevplay-games/jev-arcade-hub#8). This file is the runbook, so
 the redirects and the order they go live in are not tribal knowledge. **Nothing here is applied by code in this
 repo.** Every step below is a production change in Cloudflare, the Discord Developer Portal or the GoDaddy panel,
 made by hand after owner approval.

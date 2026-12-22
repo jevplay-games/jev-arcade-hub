@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F386A1">
   <title>jevplay.games</title>
   <meta name="description" content="Nine games. Pick one. Play Jev.">
+  <meta property="og:site_name" content="jevplay.games">
   <meta property="og:title" content="jevplay.games">
   <meta property="og:description" content="Nine games. Pick one. Play Jev.">
   <meta property="og:type" content="website">
@@ -16,6 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://jevplay.games/brand/og.png">
   <meta name="twitter:image:alt" content="The pink jevplay.games card reads “Nine games. Pick one. Play Jev.” beside the Jev robot and nine retro windows titled Tic-Tac-Typed, Choice Four, Typecheckers, Box Score, Noul Who, Typecrack, SafeSweep, Typedoku and Slide Score.">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="32x32">
   <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
@@ -23,36 +26,71 @@
   <link rel="preload" href="/brand/vt323.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/brand/brand.css">
   <link rel="stylesheet" href="/hub.css">
-  <script type="module" src="/hub.js"></script>
+  <script type="module" src="/frame.js"></script>
+  <script type="module" src="/hub.js" data-activity-sdk="/vendor/discord-embedded-app-sdk.js"></script>
 </head>
 <body class="hub">
   <header class="hub-hero jv-crop">
-    <p class="jv-tag">JEVPLAY.GAMES</p>
     <h1>jevplay.games</h1>
     <p class="hub-sub">Nine games. Pick one. Play Jev.</p>
-    <p class="hub-pitch">Board games and puzzles against Jev, each one its own app on its own subdomain.</p>
-    <ul class="hub-hero-chips" aria-label="Jev decision types">
-      <li class="jv-chip">+choice</li><li class="jv-chip">+noul</li><li class="jv-chip">+score</li>
-    </ul>
+    <div class="hub-hero-copy">
+      <p class="hub-pitch">Board games and puzzles against Jev. Each one opens as its own app.</p>
+      <div class="hub-types">
+        <p id="types-label">Jev decision types</p>
+        <ul aria-labelledby="types-label">
+          <li class="jv-chip">+choice</li><li class="jv-chip">+noul</li><li class="jv-chip">+score</li>
+        </ul>
+      </div>
+    </div>
+    <img class="hub-robot" src="/brand/jev-robot.svg" alt="Jev, a boxy pixel robot" width="172" height="132">
   </header>
 
   <main>
+    <noscript><p class="hub-plain">The launcher needs JavaScript. Each game lives at <code>&lt;game&gt;.jevplay.games</code>.</p></noscript>
     <p id="activity-note" class="hub-activity-note" hidden>Launch a game from the Activities list in this channel, or open it in your browser from here.</p>
-    <div class="hub-tools">
-      <label class="visually-hidden" for="q">Search games</label>
-      <input id="q" type="search" placeholder="Search games" autocomplete="off">
+    <section class="hub-tools" aria-label="Find a game">
+      <div class="hub-search">
+        <label for="q">Search</label>
+        <input id="q" type="search" placeholder="Name or style" autocomplete="off" enterkeyhint="search">
+      </div>
       <div id="tags" class="hub-tags" role="group" aria-label="Filter by tag"></div>
-    </div>
+    </section>
 
-    <p id="empty" class="hub-empty" hidden>No games match that search.</p>
-    <ul id="grid" class="hub-grid" aria-live="polite"></ul>
-    <noscript><p class="hub-empty">The launcher needs JavaScript. Each game lives at <code>&lt;game&gt;.jevplay.games</code>.</p></noscript>
+    <div class="hub-results">
+      <p id="count" role="status">Loading games…</p>
+      <button id="clear" class="jv-btn is-compact" type="button" hidden>Clear filters</button>
+    </div>
+    <ul id="grid" class="hub-grid"></ul>
+    <section id="empty" class="jv-window hub-message" aria-labelledby="empty-title" hidden>
+      <div class="jv-titlebar"><span>0 results</span></div>
+      <div class="hub-message-body">
+        <img src="/brand/jev-robot.svg" alt="" width="86" height="66">
+        <div>
+          <h2 id="empty-title">No games match</h2>
+          <p>Try a shorter word or another tag.</p>
+          <button id="empty-clear" class="jv-btn is-primary" type="button">Show all nine games</button>
+        </div>
+      </div>
+    </section>
+    <section id="failed" class="jv-window hub-message" role="alert" hidden>
+      <div class="jv-titlebar"><span>Error</span></div>
+      <div class="hub-message-body">
+        <img src="/brand/jev-robot.svg" alt="" width="86" height="66">
+        <div>
+          <h2>Could not load the game list</h2>
+          <p>Search is off until it loads.</p>
+          <button id="retry" class="jv-btn is-primary" type="button">Try again</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="hub-foot">
-    <span id="status-note">Checking game status…</span>
-    <span>Each game is its own app with its own sign-in. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span>
     <span class="jv-tag">JEVPLAY.GAMES</span>
+    <span id="status-note">Checking game status…</span>
+    <nav aria-label="Footer"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a id="github" href="https://github.com/jevplay-games" target="_blank" rel="noopener noreferrer">GitHub</a></nav>
+    <span class="hub-foot-note">Each game is its own app with its own sign-in.</span>
+    <span class="hub-foot-note hub-credit">An independent project, not an official TypeSafe AI publication.</span>
   </footer>
 </body>
 </html>

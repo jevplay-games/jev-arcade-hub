@@ -8,6 +8,7 @@ import brand from '../art/brand.cjs';
 import verifier from '../art/verify-game-art.cjs';
 import renderer from '../art/render-art.cjs';
 import syncer from '../art/sync-emblems.cjs';
+import favicon from '../art/render-favicon.cjs';
 
 const root = fileURLToPath(new URL('../art/', import.meta.url));
 const games = JSON.parse(fs.readFileSync(new URL('../games.json', import.meta.url), 'utf8'));
@@ -71,6 +72,11 @@ test('the hub card and icon in art/out are the current hub art, not retired art'
   const brandFile = name => fileURLToPath(new URL(`../public/brand/${name}`, import.meta.url));
   assert.equal(sha(path.join(root, 'out', 'hub-og.png')), sha(brandFile('og.png')));
   assert.equal(sha(path.join(root, 'out', 'hub-icon-1024.png')), sha(brandFile('icon-1024.png')));
+});
+
+test('favicon.ico is drawn from the current icon.svg', () => {
+  const file = fileURLToPath(new URL('../public/favicon.ico', import.meta.url));
+  assert.ok(fs.readFileSync(file).equals(favicon.faviconIco()), 'run node art/render-favicon.cjs');
 });
 
 test('every art/out file belongs to a catalog slug or the hub', () => {

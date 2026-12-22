@@ -13,7 +13,9 @@ html{scroll-padding-block:var(--s3)}
   .hub{padding:var(--sa-t) max(var(--gutter),var(--sa-r)) 0 max(var(--gutter),var(--sa-l))}
 }
 @media (min-width:900px){.hub{--gutter:32px}}
-.hub main,.hub-head,.hub-foot,.hub-hero{width:min(1600px,100%);margin-inline:auto;box-sizing:border-box}
+/* The display values below (grid, flex, inline-flex) would otherwise beat the hidden attribute. */
+.hub [hidden]{display:none}
+.hub main,.hub-head,.hub-foot,.hub-hero{width:min(var(--shell),100%);margin-inline:auto;box-sizing:border-box}
 .hub-head{max-width:1100px}
 .doc{max-width:70ch}
 
@@ -22,39 +24,79 @@ html{scroll-padding-block:var(--s3)}
 .hub-head p{margin:4px 0 0;color:var(--muted);font-family:var(--font-pixel);font-size:var(--fs-md);text-transform:uppercase;letter-spacing:.04em}
 .hub-head img{display:block;border:1px solid var(--ink)}
 
-/* Hero: pink ground, halftone dots fading in from the right, crop marks, dotted tag. */
+/* ---------- Masthead ----------
+   Pink ground, crop marks, a hard-edged disc of halftone dots (sized to stay clear of the running text) and the Jev robot standing on the bottom edge. The name
+   and the slogan run the full width with the robot under them; from 768px the robot stands beside all of it. */
 .hub-hero{
+  --pad:20px; --crop-inset:8px;
   position:relative;overflow:hidden;
-  margin-top:16px;margin-bottom:24px;padding:40px 28px 36px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;
+  margin-top:12px;margin-bottom:16px;padding:var(--pad) var(--pad) 0;
   border:1px solid var(--ink);background:var(--pink);
-  --crop-inset:10px;
 }
 .hub-hero::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
+  content:"";position:absolute;right:-28px;bottom:-60px;width:150px;height:150px;border-radius:50%;pointer-events:none;
   background:var(--halftone);
-  -webkit-mask-image:radial-gradient(60% 90% at 100% 30%,#000 0,#000 30%,transparent 72%),radial-gradient(28% 40% at 8% 110%,#000,transparent 70%);
-  mask-image:radial-gradient(60% 90% at 100% 30%,#000 0,#000 30%,transparent 72%),radial-gradient(28% 40% at 8% 110%,#000,transparent 70%);
 }
 .hub-hero>*{position:relative;z-index:1}
-.hub-hero h1{margin:18px 0 0;font-size:clamp(1.75rem,10.5vw,7.5rem);line-height:.92;letter-spacing:-.05em;font-weight:700;overflow-wrap:anywhere}
-.hub-sub{display:inline-block;margin-top:18px;padding:4px 10px;background:var(--ink);color:var(--paper);font-family:var(--font-pixel);font-size:clamp(1.125rem,1rem + .6vw,1.625rem);line-height:1.2;letter-spacing:.02em}
-.hub-hero .hub-pitch{margin-top:16px;max-width:52ch;font-size:var(--fs-md);line-height:1.5;color:var(--ink)}
-.hub-hero-chips{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-@media (max-width:400px){.hub-hero{padding:32px 20px 28px}}
-@media (min-width:900px){.hub-hero{padding:64px 56px 56px;--crop-inset:14px}}
+.hub-hero h1{grid-column:1/-1;font-size:clamp(2.25rem,11.5vw,4.5rem);line-height:.95;letter-spacing:-.05em;overflow-wrap:anywhere}
+.hub-hero-copy{padding:10px 0 var(--pad)}
+.hub-sub{grid-column:1/-1;justify-self:start;margin-top:10px;padding:4px 10px;background:var(--ink);color:var(--paper);font-family:var(--font-pixel);font-size:var(--fs-lg);line-height:1.2;letter-spacing:.02em}
+.hub-pitch{display:none;max-width:26rem;margin-bottom:10px;line-height:1.45}
+.hub-types p{font-family:var(--font-pixel);font-size:var(--fs-md);line-height:1.2}
+.hub-types ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.hub-robot{display:block;align-self:end;width:86px;height:66px}
+@media (min-width:600px){
+  .hub-hero{--pad:28px;column-gap:24px;margin-top:16px;margin-bottom:20px}
+  .hub-hero::after{right:-32px;bottom:-96px;width:248px;height:248px}
+  .hub-robot{width:129px;height:99px}
+  .hub-sub{font-size:var(--fs-xl)}
+  .hub-pitch{display:block}
+  .hub-types{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  .hub-types ul{margin:0}
+}
+@media (min-width:768px){
+  .hub-hero::after{right:-24px;bottom:-110px;width:300px;height:300px}
+  .hub-hero h1,.hub-sub,.hub-hero-copy{grid-column:1}
+  .hub-robot{grid-column:2;grid-row:1/4;width:172px;height:132px}
+}
+@media (min-width:1200px){
+  .hub-hero{--pad:36px}
+  .hub-pitch{max-width:none}
+  .hub-hero h1{font-size:5.5rem}
+  .hub-hero::after{right:0;bottom:-150px;width:440px;height:440px}
+  .hub-robot{width:258px;height:198px;margin-right:28px}
+}
 
-.hub-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
-.hub-tools input{flex:1 1 220px;min-height:var(--tap);padding:0 14px;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;font-family:var(--font-pixel);font-size:var(--fs-lg);box-shadow:var(--well),var(--drop-sm)}
-.hub-tools input::placeholder{color:var(--subtle);opacity:1}
+.hub-activity-note{margin:0 0 14px;padding:10px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);box-shadow:var(--drop-sm)}
+
+/* ---------- Find a game: search and tags in one grey panel, sharing a left edge and a row height ---------- */
+.hub-tools{
+  --gutter:12px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-right:3px;padding:12px var(--gutter);
+  background:var(--grey);border:1px solid var(--ink);box-shadow:var(--raise);
+}
+.hub-search{display:flex;min-width:0;border:1px solid var(--ink);background:var(--paper)}
+.hub-search label{display:flex;align-items:center;padding:0 12px;background:var(--ink);color:var(--pink);font-family:var(--font-pixel);font-size:var(--fs-lg);letter-spacing:.04em;text-transform:uppercase}
+.hub-search input{flex:1 1 auto;width:100%;min-width:0;min-height:var(--tap);margin:0;padding:0 12px;background:var(--paper);color:var(--ink);border:0;border-radius:0;font-family:var(--font-pixel);font-size:var(--fs-lg);box-shadow:var(--well)}
+.hub-search input::placeholder{color:var(--subtle);opacity:1}
 .hub-tags{display:flex;flex-wrap:wrap;gap:8px}
-.hub-tags button{min-height:var(--tap);min-width:var(--tap);padding:0 14px;background:var(--grey);color:var(--ink);border:1px solid var(--ink);border-radius:0;font-family:var(--font-pixel);font-size:var(--fs-lg);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:var(--bevel),var(--drop-sm)}
-@media (max-width:600px){
+.hub-tags:empty{min-height:var(--tap)}
+.hub-tags button{min-height:var(--tap);min-width:var(--tap);padding:0 10px;background:var(--grey);color:var(--ink);border:1px solid var(--ink);border-radius:0;font-family:var(--font-pixel);font-size:var(--fs-lg);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:var(--bevel),var(--drop-sm)}
+/* Tablets: a step smaller, so all eight tags hold one row at 768px instead of leaving one alone on a second. */
+@media (min-width:600px) and (max-width:899.98px){.hub-tags{gap:6px}.hub-tags button{padding:0 9px;font-size:var(--fs-md)}}
+@media (hover:hover){.hub-tags button:hover{background:var(--paper)}}
+.hub-tags button:active{transform:translate(2px,2px);box-shadow:var(--bevel)}
+/* The active tag is a key held down: ink face, pink word, magenta underline, no shadow. Nothing changes width. */
+.hub-tags button[aria-pressed="true"]{background:var(--ink);color:var(--pink);box-shadow:inset 0 -5px 0 var(--magenta);transform:translate(2px,2px)}
+@media (max-width:599.98px){
   /* One scrollable strip instead of three wrapped rows, so the first card stays near the top. Phone scrollbars are
      overlays that never show, and the style has no fades, so the scroll cue is an ink arrow tab stuck to the right
      edge (pink on ink, 6.9:1). Being sticky, it comes to rest after the last chip, so no chip stays covered. */
   /* The end scroll padding clears the 28px arrow tab, so a chip that takes keyboard focus scrolls fully into view
-     beside it instead of stopping underneath it. */
-  .hub-tags{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter) * -1);padding:0 var(--gutter) 4px;scroll-padding-inline:var(--gutter) calc(var(--gutter) + 28px);scrollbar-width:none}
+     beside it instead of stopping underneath it. The block padding is room for the focus ring, which a scrolling
+     strip would otherwise cut off; the negative margin cancels it in layout. */
+  .hub-tags{flex-wrap:nowrap;overflow-x:auto;margin:-6px calc(var(--gutter) * -1);padding:6px var(--gutter);scroll-padding-inline:var(--gutter) calc(var(--gutter) + 28px);scrollbar-width:none}
   .hub-tags::-webkit-scrollbar{display:none}
   .hub-tags::after{content:"\2192" / "";position:sticky;right:calc(var(--gutter) * -1);flex:none;display:grid;place-items:center;width:28px;min-height:var(--tap);margin-left:-8px;background:var(--ink);color:var(--pink);font-family:var(--font-pixel);font-size:var(--fs-lg);pointer-events:none}
   .hub-tags button{flex:none}
@@ -66,81 +108,107 @@ html{scroll-padding-block:var(--s3)}
   }
 }
 @keyframes hub-tags-cue{to{opacity:0}}
-.hub-tags button:active{transform:translate(2px,2px);box-shadow:var(--bevel)}
-.hub-tags button[aria-pressed="true"]{background:var(--ink);color:var(--pink);box-shadow:var(--drop-sm)}
+/* Search and tags share one row once all eight tags fit beside the field. */
+@media (min-width:1200px){.hub-tools{grid-template-columns:minmax(0,1fr) auto;gap:20px}}
 
-/* Grid: 1 column on phones, 2 on tablets, then three so nine games make a clean 3x3. */
-.hub-grid{list-style:none;margin:0;padding:0 3px 3px 0;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:600px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}
-/* Short frames (landscape phones): as many columns as fit an 18rem card. A card narrower than about 285px cannot hold
-   its status and PLAY pill side by side, and three forced columns pushed the pill past the edge below ~960px. */
+/* The result line keeps its height with or without the clear button, so filtering never moves the cards. */
+.hub-results{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:var(--tap);margin:10px 3px 10px 0}
+.hub-results p{min-width:0;overflow-wrap:anywhere;font-family:var(--font-pixel);font-size:var(--fs-xl);line-height:1.2}
+/* On a phone the pressed tag and the field already say what is filtered, so the count and the button share one line. */
+@media (max-width:599.98px){.hub-results p{font-size:var(--fs-lg)}.hub-scope{display:none}}
+
+/* ---------- Cards ----------
+   Grid: 1 column on phones, 2 on tablets, then three so nine games make a clean 3x3. */
+.hub-grid{list-style:none;margin:0;padding:0 3px 3px 0;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+/* Before the list arrives the grid holds its place, so the footer does not flash at the top of the page. */
+.hub-grid:empty{min-height:60vh}
+/* With scripts off nothing will fill these, so only the fallback line stands between the masthead and the footer. */
+@media (scripting:none){.hub-tools,.hub-results,.hub-grid,#status-note{display:none}}
+@media (min-width:600px){.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+/* In two columns an odd last card takes the whole row instead of leaving a hole beside it. */
+@media (min-width:600px) and (max-width:999.98px) and (min-height:500.02px){.hub-card:last-child:nth-child(odd){grid-column:span 2}}
+@media (min-width:1000px){.hub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
+/* Short frames (landscape phones): as many columns as fit an 18rem card. A card narrower than that cannot hold its two
+   buttons side by side. */
 @media (max-height:500px) and (min-width:600px){.hub-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}}
-.hub-item{display:flex;flex-direction:column;gap:6px;min-width:0}
-.hub-item .hub-card{flex:1}
-.hub-add{align-self:flex-start;display:inline-flex;align-items:center;min-height:var(--tap);padding:0 4px;color:var(--ink);font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
-.hub-add:hover{text-decoration-thickness:2px}
 
-/* The card: a pixel window. Ink title bar with the game name, grey body, hard ink shadow. */
+/* A card is a pixel window: ink title bar with the game name, grey body, a button row, hard ink shadow. */
 .hub-card{
-  position:relative;display:flex;flex-direction:column;
-  height:100%;box-sizing:border-box;min-height:var(--tap);
-  background:var(--grey);color:var(--ink);text-decoration:none;
+  position:relative;display:flex;flex-direction:column;min-width:0;
+  background:var(--grey);color:var(--ink);
   border:1px solid var(--ink);box-shadow:var(--raise);
   transition:transform .08s steps(2,end),box-shadow .08s steps(2,end);
 }
-.hub-card h2.jv-titlebar{font-family:var(--font-pixel);font-size:clamp(1.125rem,1rem + .4vw,1.5rem);font-weight:400;letter-spacing:.06em;line-height:1.1;min-height:34px}
+.hub-card h2.jv-titlebar{font-size:var(--fs-xl);letter-spacing:.06em;min-height:36px}
 .hub-card h2.jv-titlebar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hub-win{
-  --card-gap:14px;
-  flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--card-gap);
-  padding:14px;
+.hub-win{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px;padding:14px 12px 12px}
+.hub-art-wrap{display:block;width:104px;height:104px;overflow:hidden;background:var(--paper);border:1px solid var(--ink)}
+.hub-art{display:block;width:100%;height:100%;object-fit:cover}
+.hub-body{min-width:0}
+.hub-status{display:flex;align-items:center;font-family:var(--font-pixel);font-size:var(--fs-md);line-height:1.2;letter-spacing:.04em;text-transform:uppercase}
+.hub-tagline{margin-top:4px;font-size:var(--fs-md);line-height:1.35;font-weight:600}
+.hub-chips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.hub-chips li{padding:0 6px;background:var(--paper);border:1px solid var(--ink);font-family:var(--font-pixel);font-size:var(--fs-md);line-height:1.3}
+
+/* Play takes the room; the Discord link sits beside it as the quieter key. In a very narrow card they stack. */
+.hub-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px 12px}
+.hub-actions a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:var(--tap);border:1px solid var(--ink);color:var(--ink);font-family:var(--font-pixel);letter-spacing:.04em;text-decoration:none;white-space:nowrap}
+.hub-card .play{flex:3 1 6rem;padding:0 12px;background:var(--pink);font-size:var(--fs-xl);text-transform:uppercase;box-shadow:var(--drop-sm)}
+/* A pixel play arrow. VT323 has no arrow glyph, so it is cut from a square in 2px steps. */
+.hub-card .play::after{content:"";width:12px;height:14px;background:var(--ink);clip-path:polygon(0 0,33% 0,33% 14%,66% 14%,66% 29%,100% 29%,100% 71%,66% 71%,66% 86%,33% 86%,33% 100%,0 100%)}
+/* The play link covers the window; the Discord link is lifted above that cover. */
+.hub-card .play::before{content:"";position:absolute;inset:0}
+.hub-add{position:relative;z-index:1;flex:1 0 auto;padding:0 8px;background:var(--grey);font-size:var(--fs-md)}
+@media (hover:hover){
+  .hub-card:hover{transform:translate(-1px,-1px);box-shadow:var(--bevel),4px 4px 0 var(--ink)}
+  .hub-card .play:hover{background:var(--magenta)}
+  .hub-add:hover{background:var(--paper);text-decoration:underline;text-underline-offset:3px}
 }
-@media (hover:hover){.hub-card:hover{transform:translate(-1px,-1px);box-shadow:var(--bevel),4px 4px 0 var(--ink)}}
-.hub-card:active{transform:translate(3px,3px);box-shadow:var(--bevel)}
-.hub-card:hover .play,.hub-card:focus-visible .play{background:var(--magenta)}
+.hub-card .play:focus-visible{background:var(--magenta)}
+.hub-card .play:active{box-shadow:none}
+@media (max-width:359.98px){.hub-art-wrap{width:84px;height:84px}.hub-win{gap:12px}}
+@media (min-width:600px) and (max-width:767.98px){.hub-art-wrap{width:84px;height:84px}}
 
-.hub-art-wrap{display:block;flex:none;width:clamp(88px,8vw,148px);aspect-ratio:1;overflow:hidden;background:var(--paper);border:1px solid var(--ink)}
-.hub-art{display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto}
-@media (max-width:359px){.hub-art-wrap{width:76px}.hub-win{--card-gap:10px;padding:10px}}
-@media (min-width:600px) and (max-width:999px){.hub-art-wrap{width:88px}}
-
-.hub-body{display:flex;flex-direction:column;gap:8px;min-width:0;height:100%}
-.hub-card p{margin:0;color:var(--ink);font-size:clamp(.9375rem,.8rem + .3vw,1.125rem);line-height:1.4;font-weight:600}
-.hub-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.hub-chips li{padding:0 6px;background:var(--paper);border:1px solid var(--ink);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-md);line-height:1.35}
-/* Wraps rather than overflows: in a narrow card the PLAY pill drops below the status, still at the right. */
-.hub-foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px;font-family:var(--font-pixel);font-size:var(--fs-md);text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
-.hub-status{display:inline-flex;align-items:center}
-.hub-card .play{margin-left:auto;padding:2px 10px;background:var(--pink);border:1px solid var(--ink);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-lg);white-space:nowrap}
-
-/* Short frames (landscape phones, Discord picture-in-picture): a compact hero so the first row of cards shows. */
-@media (max-height:500px){
-  .hub-hero{margin:8px auto 14px;padding:16px 20px}
-  .hub-hero h1{font-size:clamp(2rem,1.4rem + 3vw,3rem);margin-top:8px}
-  .hub-sub{margin-top:8px}
-  .hub-hero .hub-pitch,.hub-hero-chips{display:none}
-}
-@media (max-height:300px){
-  .hub-hero{padding:8px 12px;--crop-inset:4px}
-  .hub-hero .jv-tag,.hub-sub{display:none}
-  .hub-hero h1{font-size:1.75rem;margin:0}
-  .hub-tools{margin-bottom:12px}
-  .hub-card p,.hub-chips{display:none}
-  .hub-art-wrap{width:64px}
-}
-
-/* Status: the square is a cue, the word carries the meaning (Online / Offline / Checking). */
-.dot{display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--grey);border:1px solid var(--ink)}
+/* Status: the square is a cue, the word carries the meaning (Online / Offline / Checking / Unknown). */
+.dot{display:inline-block;flex:none;width:9px;height:9px;margin-right:6px;background:var(--paper);border:1px solid var(--ink)}
 .dot[data-state="up"]{background:var(--ok)}
 .dot[data-state="down"]{background:var(--danger)}
 
-.hub-empty{color:var(--ink);text-align:center;padding:40px 0;font-family:var(--font-pixel);font-size:var(--fs-lg)}
-.hub-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding:32px 0 calc(32px + var(--sa-b));color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-md);letter-spacing:.02em}
-.hub-foot .jv-tag{font-size:var(--fs-md)}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Nothing matched: the same window as a card, with the robot and one way back. */
+.hub-message{max-width:36rem;margin-right:3px}
+.hub-message-body{display:flex;align-items:center;gap:20px;padding:20px}
+.hub-message-body img{flex:none}
+.hub-message-body p{margin:6px 0 14px}
+@media (max-width:479.98px){.hub-message-body{flex-direction:column;align-items:flex-start;gap:14px;padding:16px}}
+.hub-search:has(input:disabled){opacity:.55}
+.hub-plain{padding:24px 0;font-family:var(--font-pixel);font-size:var(--fs-lg)}
 
-@media (prefers-reduced-motion:reduce){.hub-card,.hub-tags button{transition:none}.hub-card:hover,.hub-card:active,.hub-tags button:active{transform:none}}
+/* Short frames (landscape phones, Discord picture-in-picture): a compact hero so the first row of cards shows. */
+@media (max-height:500px){
+  .hub-hero{--pad:12px;margin-top:8px;margin-bottom:12px}
+  .hub-hero h1{font-size:clamp(2rem,1.4rem + 3vw,3rem)}
+  .hub-sub{grid-column:1;margin-top:8px;margin-bottom:var(--pad);font-size:var(--fs-lg)}
+  .hub-hero-copy{display:none}
+  .hub-robot{grid-column:2;grid-row:2;width:86px;height:66px;margin-right:0}
+}
+/* Only a frame with the width to spare puts the robot beside the name; a narrow one gives the name the whole row. */
+@media (max-height:500px) and (min-width:600px){.hub-hero h1{grid-column:1}.hub-robot{grid-row:1/3}}
+@media (max-height:300px){
+  .hub-hero{--pad:8px;--crop-inset:4px}
+  .hub-hero h1{font-size:1.75rem;padding-bottom:8px}
+  .hub-sub,.hub-robot,.hub-hero::after{display:none}
+  .hub-tagline,.hub-chips{display:none}
+  .hub-art-wrap{width:64px;height:64px}
+}
+
+/* ---------- Footer: follows the content on every page, never pinned to the bottom of the window ---------- */
+.hub-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:24px;padding:12px 0 calc(24px + var(--sa-b));border-top:1px solid var(--ink);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-md);line-height:1.3;letter-spacing:.02em}
+.hub-foot nav{display:flex;gap:20px}
+@media (min-width:600px){.hub-foot nav{margin-left:auto}}
+/* The two plain sentences take the row under the links, and wrap one under the other on a phone. */
+.hub-foot nav+.hub-foot-note{flex-basis:100%}
+
+@media (prefers-reduced-motion:reduce){.hub-card,.hub-tags button{transition:none}.hub-card:hover,.hub-tags button:active{transform:none}}
 
 /* Terms and privacy pages */
 .doc{padding:24px;line-height:1.6;background:var(--grey);border:1px solid var(--ink);box-shadow:var(--raise);margin-inline:auto;width:100%}
@@ -150,4 +218,12 @@ html{scroll-padding-block:var(--s3)}
 .hub-head>a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap)}
 .hub-foot a{display:inline-flex;align-items:center;min-height:var(--tap)}
 
-.hub-activity-note{margin:0 0 14px;padding:10px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);box-shadow:var(--drop-sm)}
+/* 404 page: one pixel window, robot beside the message, stacked on phones. */
+.hub .hub-lost{flex:1;display:grid;align-content:center;padding:32px 3px 32px 0}
+.hub-lost .jv-window{width:min(40rem,100%);margin-inline:auto;box-sizing:border-box}
+.hub-lost-body{display:flex;align-items:center;gap:24px;padding:24px}
+.hub-lost-body img{flex:none}
+.hub-lost-body h1{margin:0;font-size:var(--fs-2xl);line-height:1.1;letter-spacing:var(--track-title)}
+.hub-lost-body p{margin:12px 0 20px;line-height:1.5}
+.hub-lost .jv-btn{text-decoration:none}
+@media (max-width:479.98px){.hub-lost-body{flex-direction:column;align-items:flex-start;gap:16px;padding:20px}}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -35,6 +36,30 @@ const NOT_FOUND_PAGE = path.join(PUBLIC, '404.html');
 const PROBE_TTL_MS = 60_000;
 const PROBE_TIMEOUT_MS = 3_000;
 
+// The host in front of this server lets browsers keep CSS and JS for 31 days, whatever cache-control says here. So every
+// page names its CSS and JS by content: /hub.css becomes /hub.css?v=<hash of the file>, worked out as the page is served.
+// A changed file is a new URL, and a returning visitor gets it on an ordinary navigation. The HTML files keep plain
+// paths, so there is nothing to regenerate. A script that loads another script names it in a data- attribute, which is
+// versioned the same way.
+const ASSET_REF = /="(\/[^"?#]+\.(?:css|js))"/g;
+const contentVersion = (body) => createHash('sha256').update(body).digest('hex').slice(0, 12);
+
+async function readPage(file) {
+  const html = await readFile(file, 'utf8');
+  const versions = new Map();
+  for (const [, ref] of html.matchAll(ASSET_REF)) {
+    if (!versions.has(ref)) versions.set(ref, contentVersion(await readFile(path.join(PUBLIC, ref))));
+  }
+  return Buffer.from(html.replace(ASSET_REF, (_, ref) => `="${ref}?v=${versions.get(ref)}"`));
+}
+
+function cacheControl(ext, body, search) {
+  if (ext === '.html') return 'no-cache';
+  if (ext !== '.css' && ext !== '.js') return 'public, max-age=3600';
+  // Only the exact current version may be kept for good. A plain or outdated URL is checked again on every use.
+  return new URLSearchParams(search).get('v') === contentVersion(body) ? 'public, max-age=31536000, immutable' : 'no-cache';
+}
+
 export function createHub({ env = process.env, games = loadGames(), fetchImpl = fetch } = {}) {
   const catalog = buildCatalog(games, env);
   let probeCache = { at: 0, value: null };
@@ -70,7 +95,7 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
     if (!/\btext\/html\b/i.test(req.headers.accept ?? '')) return json(res, 404, { error: 'not_found' }, { vary: 'Accept' });
     let body;
     try {
-      body = await readFile(NOT_FOUND_PAGE);
+      body = await readPage(NOT_FOUND_PAGE);
     } catch {
       return json(res, 404, { error: 'not_found' }, { vary: 'Accept' });
     }
@@ -104,12 +129,12 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
       const info = await stat(target);
       // /404 itself is only ever the error page, never a 200.
       if (!info.isFile() || target === NOT_FOUND_PAGE) return await notFound(req, res, search);
-      const body = await readFile(target);
       const ext = path.extname(target);
+      const body = ext === '.html' ? await readPage(target) : await readFile(target);
       res.writeHead(200, {
         'content-type': TYPES[ext] || 'application/octet-stream',
         'content-length': body.length,
-        'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+        'cache-control': cacheControl(ext, body, search),
         ...HEADERS,
         ...(ext === '.html' ? htmlHeaders(search) : {}),
       });

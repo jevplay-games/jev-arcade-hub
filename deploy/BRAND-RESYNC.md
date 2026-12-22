@@ -9,7 +9,7 @@ subset Inter (D6) and the other eight keep the snapshot fonts.
 | `public/brand/brand.css` | `55744adb…` (frozen snapshot) | `9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae` |
 | `public/brand/brand.js` | `34a9382d…` | `2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b` |
 
-**Scope.** Decided by the owner on 2026-12-22 (JP1222): copy `brand.css` and `brand.js` together, and remove the seven
+**Scope.** JP1222 proposal (2026-12-22): copy `brand.css` and `brand.js` together, and remove the seven
 games' own scroll rule in the same change. The D17 sweep would have copied `brand.css` only; the table under "Measured on
 the nine art-branch tips" shows what each of the two further steps adds:
 

@@ -53,6 +53,7 @@ node art/render-icons.cjs   <playwright-dir> <chromium-exe>   # out/<slug>-icon-
 node art/render-art.cjs     <playwright-dir> <chromium-exe>   # out/<slug>-cover.png, out/<slug>-background.png (1024x576)
 node art/render-video.cjs   <playwright-dir> <chromium-exe>   # out/<slug>-preview.mp4 (640x360, 10 s, <= 0.5 MB; needs ffmpeg)
 node art/render-landing.cjs <playwright-dir> <chromium-exe>   # public/brand/{hero,og,favicon-32,apple-touch-icon}.png, icon.svg, mark.svg, out/hub-og.png
+node art/render-favicon.cjs                                   # public/favicon.ico (16, 32, 48px) from public/brand/icon.svg; no browser needed
 node assets/src/render.cjs  <playwright-dir> <chromium-exe>   # assets/banner.png (2560x840), assets/social-preview.png (1280x640)
 node art/verify-game-art.cjs                                  # copied game art still matches its recorded hash
 ```

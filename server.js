@@ -16,6 +16,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 };
 
@@ -36,28 +37,29 @@ const NOT_FOUND_PAGE = path.join(PUBLIC, '404.html');
 const PROBE_TTL_MS = 60_000;
 const PROBE_TIMEOUT_MS = 3_000;
 
-// The host in front of this server lets browsers keep CSS and JS for 31 days, whatever cache-control says here. So every
-// page names its CSS and JS by content: /hub.css becomes /hub.css?v=<hash of the file>, worked out as the page is served.
+// The host in front of this server lets browsers keep CSS, JS and icons for 31 days, whatever cache-control says here. So
+// every page names its CSS, JS and icon links by content: /hub.css becomes /hub.css?v=<hash of the file>, worked out as the page is served.
 // A changed file is a new URL, and a returning visitor gets it on an ordinary navigation. The HTML files keep plain
 // paths, so there is nothing to regenerate. A script that loads another script names it in a data- attribute, which is
-// versioned the same way.
-const ASSET_REF = /="(\/[^"?#]+\.(?:css|js))"/g;
+// versioned the same way. Other images (og:image, the 404 page's mark, card art) keep their plain URLs.
+const ASSET_REF = /(?<==")\/[^"?#]+\.(?:css|js)(?=")|(?<=<link rel="(?:apple-touch-)?icon" href=")\/[^"?#]+(?=")/g;
 const contentVersion = (body) => createHash('sha256').update(body).digest('hex').slice(0, 12);
 
 async function readPage(file) {
   const html = await readFile(file, 'utf8');
   const versions = new Map();
-  for (const [, ref] of html.matchAll(ASSET_REF)) {
+  for (const [ref] of html.matchAll(ASSET_REF)) {
     if (!versions.has(ref)) versions.set(ref, contentVersion(await readFile(path.join(PUBLIC, ref))));
   }
-  return Buffer.from(html.replace(ASSET_REF, (_, ref) => `="${ref}?v=${versions.get(ref)}"`));
+  return Buffer.from(html.replace(ASSET_REF, (ref) => `${ref}?v=${versions.get(ref)}`));
 }
 
 function cacheControl(ext, body, search) {
   if (ext === '.html') return 'no-cache';
-  if (ext !== '.css' && ext !== '.js') return 'public, max-age=3600';
-  // Only the exact current version may be kept for good. A plain or outdated URL is checked again on every use.
-  return new URLSearchParams(search).get('v') === contentVersion(body) ? 'public, max-age=31536000, immutable' : 'no-cache';
+  const version = new URLSearchParams(search).get('v');
+  // Only the exact current version may be kept for good. An outdated URL, or plain CSS or JS, is checked again on every use.
+  if (version === contentVersion(body)) return 'public, max-age=31536000, immutable';
+  return version !== null || ext === '.css' || ext === '.js' ? 'no-cache' : 'public, max-age=3600';
 }
 
 export function createHub({ env = process.env, games = loadGames(), fetchImpl = fetch } = {}) {

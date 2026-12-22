@@ -63,10 +63,12 @@ flowchart LR
   `public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`); `public/brand/brand.js` is the shared header and menu. This repo
   owns both: change them here, then copy them to the nine games byte for byte and check the hashes
   (`deploy/BRAND-RESYNC.md`).
-- Every page names its CSS and JS by content: `server.js` turns `/hub.css` in the HTML into `/hub.css?v=<hash of the file>`
-  as it serves the page. The host lets browsers keep CSS and JS for 31 days, so a changed file needs a new URL to reach a
+- Every page names its CSS, JS and icon links by content: `server.js` turns `/hub.css` in the HTML into `/hub.css?v=<hash of the file>`
+  as it serves the page. The host lets browsers keep CSS, JS and icons for 31 days, so a changed file needs a new URL to reach a
   returning visitor. Keep plain paths in the HTML; there is nothing to bump by hand. A script that loads another script
   takes its path from a `data-` attribute in the page (see `data-activity-sdk` in `index.html`), so that is versioned too.
+- `public/favicon.ico` (16, 32 and 48px) is drawn from `public/brand/icon.svg` by `node art/render-favicon.cjs`. Its link comes
+  first and says `sizes="32x32"`, so browsers that can show the SVG icon still choose that one.
 - If `/api/games` fails, the page keeps its load error with a retry button and turns search off.
 - A missing page answers 404 with a branded page for browsers and `{"error":"not_found"}` for everything else, including
   every unknown `/api/` path.

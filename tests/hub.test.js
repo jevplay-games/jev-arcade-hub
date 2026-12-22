@@ -409,6 +409,78 @@ test('every page versions its CSS and JS by content, inside a Discord frame too'
   });
 });
 
+const ICON_LINKS = [
+  // The SVG comes last and the ICO names one size: that is what makes browsers that can show an SVG icon choose it.
+  ['icon', '/favicon.ico', ' type="image/x-icon" sizes="32x32"', 'image/x-icon'],
+  ['icon', '/brand/favicon-32.png', ' type="image/png" sizes="32x32"', 'image/png'],
+  ['icon', '/brand/icon.svg', ' type="image/svg+xml"', 'image/svg+xml'],
+  ['apple-touch-icon', '/brand/apple-touch-icon.png', '', 'image/png'],
+];
+
+test('every page versions its icon links by content and leaves other URLs plain', async () => {
+  await withHub({ env: {} }, async (base) => {
+    for (const page of PAGES) {
+      for (const query of ['', '?frame_id=abc&instance_id=1']) {
+        const where = page + query;
+        const html = await (await fetch(base + where, { headers: { accept: 'text/html' } })).text();
+        const links = [...html.matchAll(/<link rel="([^"]*icon)" href="([^"?]+)\?v=([0-9a-f]{12})"([^>]*)>/g)].map((m) => m.slice(1));
+        assert.equal(links.length, html.match(/<link rel="[^"]*icon"/g).length, `${where}: an icon link has no version`);
+        assert.deepEqual(links.map(([rel, file, , rest]) => [rel, file, rest]), ICON_LINKS.map((l) => l.slice(0, 3)), where);
+        for (const [i, [, file, version]] of links.entries()) {
+          for (const method of ['GET', 'HEAD']) {
+            const res = await fetch(`${base}${file}?v=${version}`, { method });
+            const body = Buffer.from(await res.arrayBuffer()), shipped = readFileSync(new URL(`../public${file}`, import.meta.url));
+            assert.equal(res.status, 200, file);
+            assert.equal(res.headers.get('content-type'), ICON_LINKS[i][3], file);
+            assert.equal(res.headers.get('cache-control'), 'public, max-age=31536000, immutable', file);
+            assert.equal(Number(res.headers.get('content-length')), shipped.length, file);
+            assert.equal(version, hash(shipped), `${file} names its content`);
+            assert.ok(body.equals(method === 'HEAD' ? Buffer.alloc(0) : shipped), `${method} ${file}`);
+          }
+        }
+        // Nothing but CSS, JS and the icon links gains a version.
+        const versioned = [...html.matchAll(/="([^"?]+)\?v=/g)].map((m) => m[1]).filter((ref) => !/\.(?:css|js)$/.test(ref));
+        assert.deepEqual(versioned, ICON_LINKS.map((l) => l[1]), where);
+      }
+    }
+  });
+});
+
+test('/favicon.ico answers GET and HEAD at the root with 16, 32 and 48px images', async () => {
+  await withHub({ env: {} }, async (base) => {
+    const res = await fetch(`${base}/favicon.ico`), ico = Buffer.from(await res.arrayBuffer());
+    const head = await fetch(`${base}/favicon.ico`, { method: 'HEAD' });
+    for (const r of [res, head]) {
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get('content-type'), 'image/x-icon');
+      assert.equal(Number(r.headers.get('content-length')), ico.length);
+      assert.equal(r.headers.get('cache-control'), 'public, max-age=3600');
+    }
+    assert.equal((await head.arrayBuffer()).byteLength, 0);
+    assert.equal((await fetch(`${base}/favicon.ico?v=000000000000`)).headers.get('cache-control'), 'no-cache');
+
+    assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2)], [0, 1], 'ICO header');
+    const sizes = [];
+    let end = 6 + 16 * ico.readUInt16LE(4);
+    for (let at = 6; at < 6 + 16 * ico.readUInt16LE(4); at += 16) {
+      const size = ico[at], offset = ico.readUInt32LE(at + 12), pixel = (x, y) => [...ico.subarray(offset + 40 + ((size - 1 - y) * size + x) * 4).subarray(0, 4)];
+      assert.equal(ico[at + 1], size);
+      assert.equal(ico.readUInt16LE(at + 6), 32, `${size}px bit depth`);
+      assert.equal(offset, end, `${size}px offset`);
+      assert.deepEqual([ico.readInt32LE(offset + 4), ico.readInt32LE(offset + 8), ico.readUInt16LE(offset + 14)], [size, size * 2, 32], `${size}px bitmap header`);
+      end += ico.readUInt32LE(at + 8);
+      const colors = new Set();
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) colors.add(pixel(x, y).join());
+      // BGRA: clear corners, then ink, pink and grey only. A blended colour here would be a blurred edge.
+      assert.deepEqual([...colors].sort(), ['0,0,0,0', '161,134,243,255', '222,222,222,255', '30,30,30,255'], `${size}px colours`);
+      for (const [x, y] of [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]) assert.equal(pixel(x, y)[3], 0, `${size}px corner`);
+      sizes.push(size);
+    }
+    assert.deepEqual(sizes, [16, 32, 48]);
+    assert.equal(end, ico.length);
+  });
+});
+
 test('no script loads another script by an unversioned path', () => {
   for (const file of ['hub.js', 'frame.js']) {
     const js = readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8');

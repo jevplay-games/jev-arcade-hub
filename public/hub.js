@@ -5,6 +5,7 @@ const count = document.getElementById('count');
 const clear = document.getElementById('clear');
 const empty = document.getElementById('empty');
 const failed = document.getElementById('failed');
+const retry = document.getElementById('retry');
 const note = document.getElementById('status-note');
 
 // Inside a Discord Activity (opened with frame_id) the iframe cannot navigate to other sites, so links open outside Discord.
@@ -30,12 +31,12 @@ const el = (tag, props = {}, ...kids) => {
   return node;
 };
 
-const STATUS = { up: 'Online', down: 'Offline', unknown: 'Checking' };
+const STATUS = { up: 'Online', down: 'Offline', checking: 'Checking', unknown: 'Unknown' };
 
 function card(game) {
   const dot = el('span', { className: 'dot' });
-  const word = el('span', {}, STATUS.unknown);
-  dot.dataset.state = 'unknown';
+  const word = el('span', {}, STATUS.checking);
+  dot.dataset.state = 'checking';
   const art = el('img', { className: 'hub-art', src: game.art ?? `/brand/games/${game.slug}.png`, alt: '', width: 160, height: 160, loading: 'lazy', decoding: 'async' });
   // The play link stretches over the whole window (hub.css), so a click anywhere but the Discord link plays.
   const play = el('a', { className: 'play', href: game.url, rel: 'noopener' }, 'Play');
@@ -117,13 +118,16 @@ async function getJson(url) {
 }
 
 async function loadStatus() {
+  const states = new Map();
   try {
     const { games: results } = await getJson('/api/status');
-    for (const r of results) cards.get(r.slug)?.setStatus(r.up ? 'up' : 'down');
+    for (const r of results) states.set(r.slug, r.up ? 'up' : 'down');
     note.textContent = `${results.filter((r) => r.up).length} of ${results.length} games online`;
   } catch {
     note.textContent = 'Status unavailable';
   }
+  // The check is over either way: a game it said nothing about is unknown, not still being checked.
+  for (const [slug, { setStatus }] of cards) setStatus(states.get(slug) ?? 'unknown');
 }
 
 search.addEventListener('input', render);
@@ -172,10 +176,10 @@ async function load() {
   loadStatus();
 }
 
-document.getElementById('retry').addEventListener('click', async () => {
+retry.addEventListener('click', async () => {
   await load();
-  // The retry button is gone once the list is in, so focus moves on to the search field.
-  if (failed.hidden) search.focus();
+  // The button was hidden while the list loaded, which drops focus: put it back, or on the search field once that works.
+  (failed.hidden ? search : retry).focus();
 });
 
 await load();

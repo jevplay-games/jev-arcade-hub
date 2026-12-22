@@ -431,7 +431,7 @@ class FakeElement {
   find(className) { return this.children.flatMap((c) => [...(c.className === className ? [c] : []), ...c.find(className)]); }
 }
 
-async function openLauncher({ search = '', gamesFail = () => false, sdk } = {}) {
+async function openLauncher({ search = '', gamesFail = () => false, status, sdk } = {}) {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   const byId = {};
   for (const [tag, id] of html.matchAll(/<[a-z]+ [^>]*?id="([^"]+)"[^>]*>/g)) {
@@ -449,6 +449,7 @@ async function openLauncher({ search = '', gamesFail = () => false, sdk } = {}) 
     },
     fetch: async (url) => {
       if (url === '/api/games') return gamesFail() ? { ok: false, status: 503 } : reply({ games: catalog });
+      if (url === '/api/status' && status) return status(catalog, reply);
       if (url === '/api/status') return reply({ games: catalog.map((g) => ({ slug: g.slug, up: g.slug !== 'typedoku' })) });
       return reply({ clientId: 'hub-client' });
     },
@@ -506,12 +507,39 @@ test('launcher: a failed game list keeps its error, turns search off and recover
   await type('chess');
   failedState();
   await type('');
+  FakeElement.focused = null;
   await byId.retry.fire('click');
   failedState();
+  assert.equal(FakeElement.focused, byId.retry, 'a retry that fails again gives focus back to Try again');
   failing = false;
   await byId.retry.fire('click');
   assert.deepEqual([byId.failed.hidden, byId.q.disabled, names().length], [true, false, 9]);
   assert.equal(FakeElement.focused, byId.q);
+});
+
+test('launcher: when the status check fails or skips a game, its card says Unknown and still plays', async () => {
+  const words = (byId) => byId.grid.children.map((c) => c.find('hub-status')[0].textContent);
+  const pending = await openLauncher({ status: () => new Promise(() => {}) });
+  assert.deepEqual([...new Set(words(pending.byId))], ['Checking'], 'only while the check is running');
+  for (const status of [() => ({ ok: false, status: 502 }), () => { throw new Error('offline'); }]) {
+    const { byId, catalog } = await openLauncher({ status });
+    assert.deepEqual(words(byId), Array(9).fill('Unknown'));
+    assert.equal(byId['status-note'].textContent, 'Status unavailable');
+    assert.deepEqual(byId.grid.children.map((c) => c.find('play')[0].href), catalog.map((g) => g.url));
+  }
+  const partial = await openLauncher({ status: (catalog, reply) => reply({ games: [{ slug: catalog[0].slug, up: true }] }) });
+  assert.deepEqual(words(partial.byId), ['Online', ...Array(8).fill('Unknown')]);
+});
+
+test('landing: the title has the full row on short narrow screens and can wrap; no-script shows the fallback first', () => {
+  const css = readFileSync(new URL('../public/hub.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(css, /\.hub-hero h1\{grid-column:1\/-1;[^}]*overflow-wrap:anywhere\}/);
+  // The title gives up the robot's column only from 600px wide, in short frames as in tall ones.
+  const columnRules = [...css.matchAll(/@media ([^{]+)\{(?:[^{}]*\{[^{}]*\})*?\s*\.hub-hero h1(?:,[^{]*)?\{grid-column:1\}/g)].map((m) => m[1].trim());
+  assert.deepEqual(columnRules, ['(min-width:768px)', '(max-height:500px) and (min-width:600px)']);
+  assert.ok(html.indexOf('<noscript>') > html.indexOf('<main>') && html.indexOf('<noscript>') < html.indexOf('class="hub-tools"'), 'ahead of the search panel and the empty grid');
+  assert.match(css, /@media \(scripting:none\)\{\.hub-tools,\.hub-results,\.hub-grid,#status-note\{display:none\}\}/);
 });
 
 test('launcher: every card plays its own game and offers its own Discord install, opened outside a Discord frame', async () => {

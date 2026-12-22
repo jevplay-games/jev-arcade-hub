@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { loadGames, resolveUrl, envKey, buildCatalog } from '../lib/catalog.js';
 import { createHub } from '../server.js';
 
@@ -284,4 +285,70 @@ test('landing cards never push the PLAY pill past their edge (short landscape fr
   assert.doesNotMatch(css, /max-height:500px\) and \(min-width:600px\)\{\.hub-grid\{grid-template-columns:repeat\(3/);
   assert.match(css, /\.hub-foot-row\{display:flex;flex-wrap:wrap;/);
   assert.match(css, /\.hub-card \.play\{margin-left:auto;/);
+});
+
+test('a missing page is a branded 404 for browsers and JSON for everything else', async () => {
+  await withHub({ env: {} }, async (base) => {
+    const browser = { headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } };
+    for (const p of ['/no-such-page', '/no/such/page', '/missing.html', '/404', '/404.html']) {
+      const res = await fetch(`${base}${p}`, browser);
+      assert.equal(res.status, 404, p);
+      assert.match(res.headers.get('content-type'), /text\/html/, p);
+      assert.equal(res.headers.get('cache-control'), 'no-store', p);
+      assert.ok(res.headers.get('content-security-policy').includes("frame-ancestors 'none'"), p);
+      const html = await res.text();
+      assert.match(html, /<h1 id="lost-title">Page not found<\/h1>/, p);
+      assert.match(html, /<title>Page not found \| jevplay\.games<\/title>/, p);
+    }
+    // Framed by Discord it must be allowed to render there, like every other page.
+    const framed = await fetch(`${base}/no-such-page?frame_id=abc`, browser);
+    assert.equal(framed.status, 404);
+    assert.ok(framed.headers.get('content-security-policy').includes('frame-ancestors https://discord.com'));
+    // HEAD carries the same status and no body.
+    const head = await fetch(`${base}/no-such-page`, { ...browser, method: 'HEAD' });
+    assert.equal(head.status, 404);
+    assert.equal(await head.text(), '');
+    // Subresources, scripts and the API keep the JSON body.
+    for (const [p, opts] of [['/brand/none.png', {}], ['/no-such-page', { headers: { accept: 'application/json' } }], ['/api/none', browser], ['/api/none', {}]]) {
+      const res = await fetch(`${base}${p}`, opts);
+      assert.equal(res.status, 404, p);
+      assert.deepEqual(await res.json(), { error: 'not_found' }, p);
+    }
+  });
+});
+
+test('every page carries the brand metadata and only same-origin assets', async () => {
+  await withHub({ env: {} }, async (base) => {
+    for (const [file, inShare] of [['index', true], ['terms', true], ['privacy', true], ['404', false]]) {
+      const html = readFileSync(new URL(`../public/${file}.html`, import.meta.url), 'utf8');
+      assert.match(html, /<meta name="theme-color" content="#F386A1">/, file);
+      assert.match(html, /<title>[^<]*jevplay\.games<\/title>/, file);
+      assert.match(html, /<script type="module" src="\/frame\.js"><\/script>/, file);
+      assert.doesNotMatch(html, /\bJEV\b/, file);
+      assert.doesNotMatch(html, /arcade|jevplays|<style|\sstyle="/i, `${file} has a retired name or an inline style (the CSP blocks those)`);
+      if (inShare) {
+        assert.match(html, /<meta name="description" content="[^"]+">/, file);
+        assert.match(html, /<meta property="og:site_name" content="jevplay\.games">/, file);
+        assert.match(html, /<meta property="og:image" content="https:\/\/jevplay\.games\/brand\/og\.png">/, file);
+      } else assert.match(html, /<meta name="robots" content="noindex">/, file);
+      for (const [, asset] of html.matchAll(/<(?:link|script|img)\b[^>]*?(?:href|src)="([^"]+)"/g)) {
+        assert.ok(asset.startsWith('/'), `${file}: ${asset}`);
+        assert.equal((await fetch(`${base}${asset}`)).status, 200, `${file}: ${asset}`);
+      }
+    }
+    assert.match(await (await fetch(base)).text(), /not an official TypeSafe AI publication/);
+  });
+});
+
+test('inside a Discord frame same-site links keep frame_id, elsewhere they are untouched', () => {
+  const source = readFileSync(new URL('../public/frame.js', import.meta.url), 'utf8');
+  const run = (search) => {
+    const links = [{ search: '' }, { search: '' }];
+    const document = { querySelectorAll: (selector) => { assert.equal(selector, 'a[href^="/"]'); return links; } };
+    vm.runInNewContext(source, { window: { location: { search } }, document, URLSearchParams });
+    return links.map((link) => link.search);
+  };
+  assert.deepEqual(run('?frame_id=abc&instance_id=1'), ['?frame_id=abc&instance_id=1', '?frame_id=abc&instance_id=1']);
+  assert.deepEqual(run(''), ['', '']);
+  assert.deepEqual(run('?utm=1'), ['', '']);
 });

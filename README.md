@@ -60,8 +60,11 @@ flowchart LR
 - `/api/games` returns the catalog with each game's resolved URL. `/api/status` probes each game's origin
   server-side (cached 60 s); any response under 500, including a 403 `origin_rejected`, counts as online.
 - `public/brand/brand.css` is the shared pink/ink stylesheet, with Inter and VT323 self-hosted (SIL OFL 1.1,
-  `public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`). This repo owns it: change it here, then copy it to the nine
-  games byte for byte and check the hash (`deploy/BRAND-RESYNC.md`).
+  `public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`); `public/brand/brand.js` is the shared header and menu. This repo
+  owns both: change them here, then copy them to the nine games byte for byte and check the hashes
+  (`deploy/BRAND-RESYNC.md`).
+- A missing page answers 404 with a branded page for browsers and `{"error":"not_found"}` for everything else, including
+  every unknown `/api/` path.
 
 ## Config
 
@@ -104,7 +107,7 @@ The games are deployed separately and each is attached to its own subdomain. The
 | `server.js` | The hub: static files, `/api/games`, `/api/status`, `/api/activity/config`, `/healthz` |
 | `lib/catalog.js` | Loads and validates `games.json`, resolves each game's URL |
 | `games.json` | The nine games: slug, legacy slug, name, tagline, tags, Discord app ID, card art |
-| `public/` | Landing page, terms, privacy, `hub.css`, `hub.js` |
+| `public/` | Landing page, terms, privacy, the 404 page, `hub.css`, `hub.js`, `frame.js` (keeps same-site links working inside Discord) |
 | `public/brand/` | Shared `brand.css`, fonts and their licences, icons, card art, hosted social cards |
 | `art/` | Art pipeline (emblems, Discord art, icons); not shipped |
 | `deploy/` | Rename cutover runbook, brand.css re-sync procedure (`BRAND-RESYNC.md`), Train compose for SafeSweep and Typedoku |
@@ -112,7 +115,7 @@ The games are deployed separately and each is attached to its own subdomain. The
 
 ## Contributing
 
-Run `npm test` and `npm run build` before opening a pull request. Keep `brand.css` byte-identical across the ten
-repos: change it here, copy it out, compare hashes. Write the opponent as **Jev** and the brand as **jevplay.games**.
+Run `npm test` and `npm run build` before opening a pull request. Keep `brand.css` and `brand.js` byte-identical
+across the ten repos: change them here, copy them out, compare hashes. Write the opponent as **Jev** and the brand as **jevplay.games**.
 
 <p align="center"><sub>A jevplay.games project · Steward: CompleteTech LLC · MIT licensed<br>Not an official TypeSafe AI publication; the pink, ink and pixel-window styling is a nod to typesafe.ai. Jev, System One and TypeSafe are their respective owners' names.</sub></p>

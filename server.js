@@ -29,6 +29,9 @@ const HEADERS = {
 const ACTIVITY_CSP = "default-src 'self'; img-src 'self' data:; frame-ancestors https://discord.com https://ptb.discord.com https://canary.discord.com; base-uri 'none'; form-action 'none'";
 const HUB_DISCORD_CLIENT_ID = '1554746719227613214';
 
+// Someone who opens a missing address in a browser gets the branded page; scripts, images and the API keep the JSON body.
+const NOT_FOUND_PAGE = path.join(PUBLIC, '404.html');
+
 const PROBE_TTL_MS = 60_000;
 const PROBE_TIMEOUT_MS = 3_000;
 
@@ -61,6 +64,27 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
     res.end(JSON.stringify(body));
   };
 
+  const htmlHeaders = (search) => (new URLSearchParams(search).has('frame_id') ? { 'content-security-policy': ACTIVITY_CSP } : {});
+
+  async function notFound(req, res, search) {
+    if (!/\btext\/html\b/i.test(req.headers.accept ?? '')) return json(res, 404, { error: 'not_found' }, { vary: 'Accept' });
+    let body;
+    try {
+      body = await readFile(NOT_FOUND_PAGE);
+    } catch {
+      return json(res, 404, { error: 'not_found' }, { vary: 'Accept' });
+    }
+    res.writeHead(404, {
+      'content-type': TYPES['.html'],
+      'content-length': body.length,
+      'cache-control': 'no-store',
+      vary: 'Accept',
+      ...HEADERS,
+      ...htmlHeaders(search),
+    });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  }
+
   async function serveStatic(req, res, pathname, search = '') {
     let rel;
     try {
@@ -78,7 +102,8 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
       // Clean URLs: /terms serves terms.html.
       if (!path.extname(target)) target += '.html';
       const info = await stat(target);
-      if (!info.isFile()) throw new Error('not a file');
+      // /404 itself is only ever the error page, never a 200.
+      if (!info.isFile() || target === NOT_FOUND_PAGE) return await notFound(req, res, search);
       const body = await readFile(target);
       const ext = path.extname(target);
       res.writeHead(200, {
@@ -86,11 +111,11 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
         'content-length': body.length,
         'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
         ...HEADERS,
-        ...(ext === '.html' && new URLSearchParams(search).has('frame_id') ? { 'content-security-policy': ACTIVITY_CSP } : {}),
+        ...(ext === '.html' ? htmlHeaders(search) : {}),
       });
       res.end(req.method === 'HEAD' ? undefined : body);
     } catch {
-      json(res, 404, { error: 'not_found' });
+      return notFound(req, res, search);
     }
   }
 
@@ -101,6 +126,7 @@ export function createHub({ env = process.env, games = loadGames(), fetchImpl = 
     if (pathname === '/api/games') return json(res, 200, { games: catalog });
     if (pathname === '/api/status') return json(res, 200, await status());
     if (pathname === '/api/activity/config') return json(res, 200, { clientId: env.DISCORD_CLIENT_ID || HUB_DISCORD_CLIENT_ID });
+    if (pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
     return serveStatic(req, res, pathname, search);
   };
 

@@ -151,3 +151,16 @@ html{scroll-padding-block:var(--s3)}
 .hub-foot a{display:inline-flex;align-items:center;min-height:var(--tap)}
 
 .hub-activity-note{margin:0 0 14px;padding:10px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font-size:var(--fs-sm);box-shadow:var(--drop-sm)}
+
+/* The credit line takes its own row under the footer's three columns. */
+.hub-credit{flex:1 1 100%}
+
+/* 404 page: one pixel window, robot beside the message, stacked on phones. */
+.hub .hub-lost{flex:1;display:grid;align-content:center;padding:32px 3px 32px 0}
+.hub-lost .jv-window{width:min(40rem,100%);margin-inline:auto;box-sizing:border-box}
+.hub-lost-body{display:flex;align-items:center;gap:24px;padding:24px}
+.hub-lost-body img{flex:none}
+.hub-lost-body h1{margin:0;font-size:var(--fs-2xl);line-height:1.1;letter-spacing:var(--track-title)}
+.hub-lost-body p{margin:12px 0 20px;line-height:1.5}
+.hub-lost .jv-btn{text-decoration:none}
+@media (max-width:479.98px){.hub-lost-body{flex-direction:column;align-items:flex-start;gap:16px;padding:20px}}

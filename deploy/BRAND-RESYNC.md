@@ -9,8 +9,9 @@ subset Inter (D6) and the other eight keep the snapshot fonts.
 | `public/brand/brand.css` | `55744adb…` (frozen snapshot) | `9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae` |
 | `public/brand/brand.js` | `34a9382d…` | `2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b` |
 
-**Scope.** The D17 sweep copies `brand.css` only. Two further steps are open orchestrator decisions; the table under
-"Measured on the nine art-branch tips" shows what each one adds:
+**Scope.** Decided by the owner on 2026-12-22 (JP1222): copy `brand.css` and `brand.js` together, and remove the seven
+games' own scroll rule in the same change. The D17 sweep would have copied `brand.css` only; the table under "Measured on
+the nine art-branch tips" shows what each of the two further steps adds:
 
 - copying `brand.js` as well;
 - removing the game's own `html{scroll-padding-top:…}` from its `game.css`. Seven games have one: Noul Who, Typecrack,
@@ -126,11 +127,10 @@ So remove the game rule only together with brand.js.
 
 ## Procedure, per game repo
 
-1. Copy `public/brand/brand.css` from the hub over the game's file, plus `public/brand/brand.js` if the orchestrator
-   includes it. Check that `shasum -a 256 public/brand/brand.css public/brand/brand.js` prints the hub hashes above.
-   Do not copy the fonts.
-2. If that decision is taken, and only together with `brand.js`, delete the game's own `html{scroll-padding-top:…}`
-   from `public/game.css` in the same commit. brand.css and brand.js replace it. Keeping it keeps the header jumps,
+1. Copy `public/brand/brand.css` and `public/brand/brand.js` from the hub over the game's files. Check that
+   `shasum -a 256 public/brand/brand.css public/brand/brand.js` prints the hub hashes above. Do not copy the fonts.
+2. Delete the game's own `html{scroll-padding-top:…}` from `public/game.css` in the same commit, and only together with
+   `brand.js`. brand.css and brand.js replace it. Keeping it keeps the header jumps,
    and its offset adds to brand.css's.
 3. **Regenerate the repo's checksum/manifest files in the same commit.** Every game pins the old brand.css and
    brand.js hashes in at least one of them. No test enforces them, so a stale one passes CI silently. The lists were

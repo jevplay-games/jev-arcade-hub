@@ -7,6 +7,7 @@ const empty = document.getElementById('empty');
 const failed = document.getElementById('failed');
 const retry = document.getElementById('retry');
 const note = document.getElementById('status-note');
+const github = document.getElementById('github');
 
 // Inside a Discord Activity (opened with frame_id) the iframe cannot navigate to other sites, so links open outside Discord.
 const inActivity = new URLSearchParams(location.search).has('frame_id');
@@ -132,6 +133,7 @@ async function loadStatus() {
 
 search.addEventListener('input', render);
 clear.addEventListener('click', clearFilters);
+github.addEventListener('click', openOutside(github.href));
 document.getElementById('empty-clear').addEventListener('click', clearFilters);
 // On phones the tag strip scrolls under an arrow tab. Browsers leave a half-visible chip where it is when it takes
 // focus, so finish the scroll; hub.css's scroll padding stops it clear of the arrow.

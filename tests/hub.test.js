@@ -437,6 +437,7 @@ async function openLauncher({ search = '', gamesFail = () => false, status, sdk 
   for (const [tag, id] of html.matchAll(/<[a-z]+ [^>]*?id="([^"]+)"[^>]*>/g)) {
     byId[id] = new FakeElement('html');
     byId[id].hidden = /\shidden>$/.test(tag);
+    byId[id].href = tag.match(/\shref="([^"]*)"/)?.[1];
   }
   const catalog = buildCatalog(loadGames(), {});
   const reply = (body) => ({ ok: true, json: async () => body });
@@ -564,5 +565,48 @@ test('launcher: every card plays its own game and offers its own Discord install
       assert.equal((await add.fire('click')).prevented, activity);
       if (activity) assert.deepEqual(opened.splice(0), [game.url, add.href]);
     }
+  }
+});
+
+test('every footer links to the GitHub org beside Terms and Privacy, in a new tab and with nothing added to the address', async () => {
+  await withHub({ env: {} }, async (base) => {
+    for (const page of PAGES) {
+      for (const query of ['', '?frame_id=abc&instance_id=1']) {
+        const where = page + query;
+        const res = await fetch(base + where, { headers: { accept: 'text/html' } });
+        assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin', where);
+        const foot = (await res.text()).match(/<footer class="hub-foot">[\s\S]*<\/footer>/)[0];
+        const links = [...foot.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].filter(([, , text]) => text !== 'All games');
+        assert.deepEqual(links.map(([, , text]) => text), ['Terms', 'Privacy', 'GitHub'], where);
+        assert.deepEqual(links.slice(0, 2).map(([, attrs]) => attrs), ['href="/terms"', 'href="/privacy"'], where);
+        // A new tab, so a Discord frame without the SDK (every page but the home page) is never sent to a site it cannot show.
+        assert.match(links[2][1], /(?:^| )href="https:\/\/github\.com\/jevplay-games" target="_blank" rel="noopener noreferrer"$/, where);
+        assert.doesNotMatch(foot, /aria-label="Legal"/, `${where}: the links are no longer only legal ones`);
+      }
+    }
+    assert.match(await (await fetch(base)).text(), /<nav aria-label="Footer"><a href="\/terms">/);
+  });
+  const css = readFileSync(new URL('../public/hub.css', import.meta.url), 'utf8');
+  assert.match(css, /\.hub-foot a\{[^}]*min-height:var\(--tap\)\}/, 'every footer link keeps the touch height');
+});
+
+test('launcher: the footer GitHub link opens through Discord inside an Activity and normally everywhere else', async () => {
+  const opened = [];
+  class DiscordSDK {
+    async ready() {}
+    commands = { openExternalLink: async ({ url }) => { opened.push(url); } };
+  }
+  const search = '?frame_id=abc&instance_id=1';
+  // Outside Discord, and in a frame whose SDK did not load, the browser follows the link itself.
+  for (const opts of [{}, { search }, { gamesFail: () => true }]) {
+    const { byId } = await openLauncher(opts);
+    assert.equal((await byId.github.fire('click')).prevented, false);
+  }
+  assert.deepEqual(opened, []);
+  // It does not depend on the game list, and the frame's own query stays out of the address.
+  for (const gamesFail of [() => false, () => true]) {
+    const { byId } = await openLauncher({ search, sdk: { DiscordSDK }, gamesFail });
+    assert.equal((await byId.github.fire('click')).prevented, true);
+    assert.deepEqual(opened.splice(0), ['https://github.com/jevplay-games']);
   }
 });
